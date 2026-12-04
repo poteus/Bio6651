@@ -13,10 +13,10 @@ from generated.tuner_constants import TunerConstants
 
 from phoenix6 import swerve, SignalLogger
 from wpilib import DriverStation, SmartDashboard
-from wpimath.geometry import Rotation2d
-from wpimath.units import rotationsToRadians
+from wpimath.geometry import Rotation2d, Pose2d
+from wpimath.units import rotationsToRadians, degreesToRadians
 from wpimath import applyDeadband
-from pathplannerlib.auto import PathPlannerAuto, AutoBuilder
+from pathplannerlib.auto import PathPlannerAuto, AutoBuilder, PathConstraints
 
 from subsystems.vision import Vision
 
@@ -56,6 +56,19 @@ class RobotContainer:
 
         self.autoChooser = AutoBuilder.buildAutoChooser()
 
+        self.target_a = Pose2d(6.5, 1.8, Rotation2d(142.3))
+        self.target_b = Pose2d(1.9, 2.881, Rotation2d(31))
+
+        self.constraints = PathConstraints(
+            maxVelocityMps=2, 
+            maxAccelerationMpsSq=2, 
+            maxAngularVelocityRps=degreesToRadians(360),
+            maxAngularAccelerationRpsSq=degreesToRadians(540)
+        )
+
+        self.path_cmd_a = AutoBuilder.pathfindToPose(self.target_a, self.constraints, 0)
+        self.path_cmd_b = AutoBuilder.pathfindToPose(self.target_b, self.constraints, 0)
+
         # Configure the button bindings
         self.configureButtonBindings()
 
@@ -89,6 +102,14 @@ class RobotContainer:
                     )
                 )
             )
+        )
+
+        self._joystick.a().whileTrue(
+            self.path_cmd_a
+        )
+
+        self._joystick.b().whileTrue(
+            self.path_cmd_b
         )
 
         # Idle while the robot is disabled. This ensures the configured
