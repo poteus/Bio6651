@@ -66,6 +66,12 @@ class Vision(commands2.Subsystem):
         posetable = self.instance.getTable("Drivetrain")
         self.drivetrain_publisher = posetable.getStructTopic("Pose2d", Pose2d).publish()
 
+    def re_init(self):
+        self.mt2_seeded = False
+        self.seed_timer.reset()
+
+        SmartDashboard.putBoolean("mt2_seeded", False)
+
     def set_imu_mode(self, limelight_name, mode=1):
         """Sets the Limelight 4 internal IMU fusion mode for `limelight_name`.
 
@@ -118,7 +124,7 @@ class Vision(commands2.Subsystem):
             self._process_mt2(name, yaw_rate_deg_per_sec)
 
             # Once past the 20s delay and not yet seeded, collect 10 consistent MT1 yaws (index 5)
-            if self.mt2_seeded == False and len(mt1) >= 11 and mt1[0] != 0 and self.seed_timer.hasElapsed(20.0):
+            if self.mt2_seeded == False and len(mt1) >= 11 and mt1[0] != 0 and self.seed_timer.hasElapsed(5.0):
                 self.pigeon_array.append(mt1[5])
 
                 if len(self.pigeon_array) == 10:
@@ -176,7 +182,7 @@ class Vision(commands2.Subsystem):
         SmartDashboard.putNumber("vision_age_sec", now - timestamp)
 
         # Large theta std dev (99999999.0) keeps heading on gyro while X/Y (0.7 m) fuse vision
-        self.drivetrain.add_vision_measurement(vision_pose, timestamp, (0.7, 0.7, 99999999.0))
+        self.drivetrain.add_vision_measurement(vision_pose, timestamp, (1.2, 1.2, 99999999.0))
 
 #[cite: 10]
 

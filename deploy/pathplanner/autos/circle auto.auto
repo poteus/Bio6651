@@ -1,0 +1,37 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "1920-2718"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "2718-2526"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "2526-2124"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "2124-1920"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": null,
+  "choreoAuto": false
+}

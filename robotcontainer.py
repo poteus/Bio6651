@@ -56,8 +56,8 @@ class RobotContainer:
 
         self.autoChooser = AutoBuilder.buildAutoChooser()
 
-        self.target_a = Pose2d(6.5, 1.8, Rotation2d(142.3))
-        self.target_b = Pose2d(1.9, 2.881, Rotation2d(31))
+        self.target_a = Pose2d(6.5, 1.8, Rotation2d(degreesToRadians(138.707)))
+        self.target_b = Pose2d(1.9, 2.881, Rotation2d(degreesToRadians(11.635)))
 
         self.constraints = PathConstraints(
             maxVelocityMps=2, 
@@ -101,6 +101,12 @@ class RobotContainer:
                         self._shape_axis(-self._joystick.getRightX()) * self._max_angular_rate
                     )
                 )
+            )
+        )
+
+        self._joystick.start().onTrue(
+            commands2.cmd.run(
+                lambda: self.vision.re_init()    
             )
         )
 
