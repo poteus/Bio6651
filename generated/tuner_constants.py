@@ -27,7 +27,7 @@ class TunerConstants:
     # output type specified by SwerveModuleConstants.SteerMotorClosedLoopOutput
     _steer_gains = (
         configs.Slot0Configs()
-        .with_k_p(100) # (if steering is 'buzzing' set it to 45) 
+        .with_k_p(45) # (if steering is 'buzzing' set it to 45) 
         .with_k_i(0)
         .with_k_d(0.3)
         .with_k_s(0.15)

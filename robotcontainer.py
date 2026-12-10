@@ -69,10 +69,50 @@ class RobotContainer:
         self.path_cmd_a = AutoBuilder.pathfindToPose(self.target_a, self.constraints, 0)
         self.path_cmd_b = AutoBuilder.pathfindToPose(self.target_b, self.constraints, 0)
 
+        self._aim_at_pose = (
+            swerve.requests.FieldCentricFacingAngle()
+            .with_forward_perspective(
+                swerve.requests.ForwardPerspectiveValue.BLUE_ALLIANCE
+            )
+            .with_drive_request_type(
+                swerve.SwerveModule.DriveRequestType.OPEN_LOOP_VOLTAGE
+            )
+        )
+        self._aim_at_pose.heading_controller.setPID(7.0, 0.0, 0.2)
+        self._aim_at_pose.heading_controller.enableContinuousInput(
+            -math.pi, math.pi
+        )
+
+        self._target_pose = Pose2d(4.625, 4.025, Rotation2d())
+
         # Configure the button bindings
         self.configureButtonBindings()
 
         SmartDashboard.putData("Auto Chooser", self.autoChooser)
+
+    def _angle_to_pose(self, robot_pose : Pose2d):
+        delta = self._target_pose.translation() - robot_pose.translation()
+        if delta.norm() < 1e-3:
+            return robot_pose.rotation().radians()
+        return delta.angle().radians()
+
+    def build_aim_request(self):
+        vx = -self._joystick.getLeftX() * self._max_speed
+        vy = -self._joystick.getLeftY() * self._max_speed
+
+        if DriverStation.getAlliance() == DriverStation.Alliance.kRed:
+            vx, vy = -vx, -vy
+
+        current_pose = self.drivetrain.get_state().pose
+        return (
+            self._aim_at_pose
+            .with_velocity_x(vx)
+            .with_velocity_y(vy)
+            .with_target_direction(
+                self._angle_to_pose(current_pose)
+            )
+        )
+
 
     @staticmethod
     def _shape_axis(value: float, deadband: float = 0.08) -> float:
@@ -98,8 +138,17 @@ class RobotContainer:
                         self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
                     )
                     .with_rotational_rate(
-                        self._shape_axis(-self._joystick.getRightX()) * self._max_angular_rate
+                        #########################################################################
+                        # #######################################################################
+                        # #######################################################################
+                        # #######################################################################
+                        # #######################################################################
+                        # #######################################################################
+                        # #######################################################################
                     )
+                    # .with_target_direction(
+                    #     self._angle_to_pose(self.drivetrain.get_state().pose)
+                    # )
                 )
             )
         )
@@ -118,6 +167,12 @@ class RobotContainer:
             self.path_cmd_b
         )
 
+        # self._joystick.leftBumper().whileTrue(
+        #     commands2.cmd.run(
+                # lambda: self._angle_to_pose(self.drivetrain.get_state().pose)
+        #     )
+        # )
+
         # Idle while the robot is disabled. This ensures the configured
         # neutral mode is applied to the drive motors while disabled.
         idle = swerve.requests.Idle()
@@ -126,9 +181,9 @@ class RobotContainer:
         )
 
         # reset the field-centric heading on left bumper press
-        self._joystick.leftBumper().onTrue(
-            self.drivetrain.runOnce(self.drivetrain.seed_field_centric)
-        )
+        # self._joystick.leftBumper().onTrue(
+        #     self.drivetrain.runOnce(self.drivetrain.seed_field_centric)
+        # )
 
     def getAutonomousCommand(self) -> commands2.Command:
         """
