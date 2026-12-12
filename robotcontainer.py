@@ -35,6 +35,8 @@ class RobotContainer:
             0.75
         )  # 3/4 of a rotation per second max angular velocity
 
+        self.centric_drive = False
+
         # Setting up bindings for necessary control of the swerve drive platform
         self._drive = (
             swerve.requests.FieldCentric()
@@ -87,6 +89,47 @@ class RobotContainer:
         deadbanded = applyDeadband(value, deadband)
         return math.copysign(deadbanded * deadbanded, deadbanded)
 
+    def toggle_drive_mode(self):
+        self.centric_drive = not self.centric_drive
+        SmartDashboard.putBoolean("Centric Drive?", self.centric_drive)
+
+    def get_current_drive(self):
+        """
+        Grabs the current drive based on flag
+        """
+
+        vx, vy = self._shape_axis(-self._joystick.getLeftY()) * self._max_speed, self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
+
+        if self.centric_drive == False:
+            # field drive
+            return lambda: (
+                self._drive.with_velocity_x(
+                    self._shape_axis(-self._joystick.getLeftY()) * self._max_speed
+                )
+                .with_velocity_y(
+                    self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
+                )
+                .with_rotational_rate(
+                    self._shape_axis(-self._joystick.getRightX()) * self._max_angular_rate
+                )
+            )
+        else:
+            #centric drive
+            return lambda: (
+                self._aim_drive
+                .with_velocity_x(
+                    self._shape_axis(-self._joystick.getLeftY()) * self._max_speed
+                )
+                .with_velocity_y(
+                    self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
+                )
+                .with_target_direction(
+                    (self.target_pose - self.drivetrain.get_state().pose.translation()).angle()
+                )
+            )
+
+
+
     def configureButtonBindings(self) -> None:
         """
         Use this method to define your button->command mappings. Buttons can be created by
@@ -96,41 +139,21 @@ class RobotContainer:
 
         # Note that X is defined as forward according to WPILib convention,
         # and Y is defined as to the left according to WPILib convention.
-        # self.drivetrain.setDefaultCommand(
-        #     self.drivetrain.apply_request(
-        #         lambda: (
-        #             self._drive.with_velocity_x(
-        #                 self._shape_axis(-self._joystick.getLeftY()) * self._max_speed
-        #             )
-        #             .with_velocity_y(
-        #                 self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
-        #             )
-        #             .with_rotational_rate(
-        #                self._shape_axis(-self._joystick.getRightX()) * self._max_angular_rate
-        #             )
-        #         )
-        #     )
-        # )
         self.drivetrain.setDefaultCommand(
             self.drivetrain.apply_request(
-                lambda: (
-                    self._aim_drive
-                    .with_velocity_x(
-                        self._shape_axis(-self._joystick.getLeftY()) * self._max_speed
-                    )
-                    .with_velocity_y(
-                        self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
-                    )
-                    .with_target_direction(
-                        (self.target_pose - self.drivetrain.get_state().pose.translation()).angle()
-                    )
-                )
+                self.get_current_drive()
             )
         )
 
         self._joystick.start().onTrue(
             commands2.cmd.run(
                 lambda: self.vision.re_init()
+            )
+        )
+
+        self._joystick.leftBumper().onTrue(
+            commands2.cmd.runOnce(
+                lambda: self.toggle_drive_mode()
             )
         )
 
@@ -182,3 +205,6 @@ class RobotContainer:
         #     # Finally idle for the rest of auton
         #     self.drivetrain.apply_request(lambda: idle)
         # )
+
+    # def periodic(self):
+       
