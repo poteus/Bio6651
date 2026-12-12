@@ -98,16 +98,17 @@ class RobotContainer:
         Grabs the current drive based on flag
         """
 
-        vx, vy = self._shape_axis(-self._joystick.getLeftY()) * self._max_speed, self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
+        vx = self._shape_axis(-self._joystick.getLeftY()) * self._max_speed 
+        vy = self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
 
         if self.centric_drive == False:
             # field drive
-            return lambda: (
+            return (
                 self._drive.with_velocity_x(
-                    self._shape_axis(-self._joystick.getLeftY()) * self._max_speed
+                    vx
                 )
                 .with_velocity_y(
-                    self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
+                    vy
                 )
                 .with_rotational_rate(
                     self._shape_axis(-self._joystick.getRightX()) * self._max_angular_rate
@@ -115,13 +116,13 @@ class RobotContainer:
             )
         else:
             #centric drive
-            return lambda: (
+            return (
                 self._aim_drive
                 .with_velocity_x(
-                    self._shape_axis(-self._joystick.getLeftY()) * self._max_speed
+                    vx
                 )
                 .with_velocity_y(
-                    self._shape_axis(-self._joystick.getLeftX()) * self._max_speed
+                    vy
                 )
                 .with_target_direction(
                     (self.target_pose - self.drivetrain.get_state().pose.translation()).angle()
@@ -141,12 +142,12 @@ class RobotContainer:
         # and Y is defined as to the left according to WPILib convention.
         self.drivetrain.setDefaultCommand(
             self.drivetrain.apply_request(
-                self.get_current_drive()
+                self.get_current_drive
             )
         )
 
         self._joystick.start().onTrue(
-            commands2.cmd.run(
+            commands2.cmd.runOnce(
                 lambda: self.vision.re_init()
             )
         )
