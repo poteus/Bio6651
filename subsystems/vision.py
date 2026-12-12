@@ -123,11 +123,12 @@ class Vision(commands2.Subsystem):
             # Fuse valid MegaTag2 X/Y updates into the drivetrain estimator
             self._process_mt2(name, yaw_rate_deg_per_sec)
 
-            # Once past the 20s delay and not yet seeded, collect 10 consistent MT1 yaws (index 5)
-            if self.mt2_seeded == False and len(mt1) >= 11 and mt1[0] != 0 and self.seed_timer.hasElapsed(5.0):
+            # Once past the 2s delay and not yet seeded, collect 10 consistent MT1 yaws (index 5)
+            if self.mt2_seeded == False and len(mt1) >= 11 and mt1[0] != 0 and self.seed_timer.hasElapsed(2.0):
                 self.pigeon_array.append(mt1[5])
 
                 if len(self.pigeon_array) == 10:
+                    print("pigeon array more than 10", len(self.pigeon_array))
                     max_difference = 0
                     mean = sum(self.pigeon_array) / len(self.pigeon_array)
 
@@ -136,7 +137,7 @@ class Vision(commands2.Subsystem):
                         if abs(value - mean) > max_difference:
                             max_difference = abs(value - mean)
 
-                    if max_difference < 0.2:
+                    if max_difference < 0.5:
                         # Seed Pigeon 2 and drivetrain pose rotation once spread is under 0.2 deg
                         self.mt2_seeded = True
                         self.pigeon_array = []
